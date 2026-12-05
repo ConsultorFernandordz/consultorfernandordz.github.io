@@ -97,11 +97,56 @@ if (quiz) {
     else { lvl = 'Dependencia baja'; txt = 'Tu empresa tiene una base sólida de autonomía. El siguiente salto suele estar en alinear objetivos y medir lo que importa.'; }
     out.innerHTML = '<div class="sec-lbl">Tu resultado</div><div class="q-score">' + pct + '%</div><h3 class="sec-h" style="font-size:30px;margin:.5rem 0;">' + lvl + '</h3><p class="sec-p" style="margin-bottom:1.25rem;">' + txt + '</p>' +
       '<p class="sec-p" style="margin-bottom:1.25rem;">En un diagnóstico de 45 minutos identificamos los 3 frenos concretos detrás de este resultado y por dónde empezar.</p>' +
-      '<a class="btn-g" href="/contacto/" data-ev="click_cta_diagnostico" data-loc="quiz_result">Quiero mi diagnóstico gratuito →</a>';
+      '<a class="btn-g" href="' + CONFIG.BOOKING_URL + '" target="_blank" rel="noopener" data-ev="click_booking" data-loc="quiz_result">Agendar mi diagnóstico gratuito →</a>' +
+      '<form class="q-lead" id="q-lead"><h4>¿Prefieres recibir el informe por correo?</h4>' +
+      '<p class="sec-p" style="margin-bottom:1rem;">Te envío tu resultado con 3 acciones concretas para tu nivel de dependencia. Sin spam.</p>' +
+      '<div class="cf-row"><div><label class="cf-lbl" for="ql-n">Nombre *</label><input class="cf" id="ql-n" name="nombre" autocomplete="name" required></div>' +
+      '<div><label class="cf-lbl" for="ql-e">Correo *</label><input class="cf" id="ql-e" name="email" type="email" autocomplete="email" required></div></div>' +
+      '<label class="cf-lbl" for="ql-emp">Empresa</label><input class="cf" id="ql-emp" name="empresa" autocomplete="organization">' +
+      '<input class="cf-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button class="cf-submit" type="submit">Enviarme el informe →</button>' +
+      '<p class="cf-legal">Al enviar aceptas el <a href="/aviso-de-privacidad/">aviso de privacidad</a>.</p>' +
+      '<div class="cf-msg" id="ql-msg" role="status" aria-live="polite"></div></form>';
     out.classList.add('on'); out.scrollIntoView({behavior:'smooth', block:'start'});
     track('quiz_complete', { score: pct });
+    var answers = [];
+    quiz.querySelectorAll('.q-item').forEach(function(q, i){
+      var c = q.querySelector('input:checked'), lbl = c ? c.parentNode.textContent.trim() : '';
+      answers.push((i + 1) + '. ' + q.querySelector('p').textContent.replace(/^\d+\.\s*/, '') + ' → ' + lbl);
+    });
+    var ql = document.getElementById('q-lead');
+    ql.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      if (ql._honey.value) return;
+      var m = document.getElementById('ql-msg'), b = ql.querySelector('button');
+      var data = { nombre: ql.nombre.value, email: ql.email.value, empresa: ql.empresa.value,
+        resultado: pct + '% — ' + lvl, respuestas: answers.join('\n'), origen: 'autodiagnóstico',
+        _subject: 'Lead autodiagnóstico — ' + pct + '% (' + (ql.empresa.value || ql.nombre.value) + ')', _template: 'table' };
+      b.disabled = true; b.textContent = 'Enviando…';
+      fetch('https://formsubmit.co/ajax/' + CONFIG.EMAIL, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data)
+      }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(){
+        track('generate_lead', { source: 'quiz', score: pct });
+        ql.innerHTML = '<p class="cf-msg cf-ok">¡Listo! Recibí tus datos y te envío tu informe por correo. Si prefieres hablarlo de una vez, puedes <a href="' + CONFIG.BOOKING_URL + '" target="_blank" rel="noopener" data-ev="click_booking" data-loc="quiz_ok">agendar tu diagnóstico aquí →</a></p>';
+      }).catch(function(){
+        m.className = 'cf-msg cf-err';
+        m.innerHTML = 'No se pudo enviar. <a href="mailto:' + CONFIG.EMAIL + '?subject=' + encodeURIComponent('Informe autodiagnóstico ' + pct + '%') + '">Escríbeme por correo</a>.';
+        track('form_error', { source: 'quiz' });
+        b.disabled = false; b.textContent = 'Enviarme el informe →';
+      });
+    });
   });
 }
+
+/* ── Enlaces de agenda: siempre apuntan a CONFIG.BOOKING_URL ── */
+document.querySelectorAll('[data-booking]').forEach(function(el){ el.href = CONFIG.BOOKING_URL; });
+
+/* ── Profundidad de lectura (75%) ── */
+(function(){ var done = false; window.addEventListener('scroll', function(){
+  if (done) return;
+  var h = document.documentElement; if ((h.scrollTop + innerHeight) / h.scrollHeight >= 0.75) { done = true; track('scroll_75', { page: location.pathname }); }
+}, { passive: true }); })();
 function alertBox(el, t){ el.innerHTML = '<p class="sec-p">' + t + '</p>'; el.classList.add('on'); }
 
 /* ── Año automático en el pie ── */

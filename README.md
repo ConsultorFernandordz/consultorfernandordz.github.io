@@ -12,7 +12,7 @@ Sitio estático para GitHub Pages: HTML, CSS y JavaScript sin dependencias.
 │   ├── eficiencia-operacional/         Página completa (SEO)
 │   └── arquitectura-organizacional/    Página completa (SEO)
 ├── casos/                              Casos de éxito
-├── blog/                               Artículos (enlazan a Blogspot por ahora)
+├── blog/                               Artículos (enlazan a Blogspot; los nuevos se agregan solos vía assets/blog-feed.js)
 ├── autodiagnostico/                    Test de 10 preguntas (lead magnet)
 ├── contacto/                           Formulario + agenda + FAQ
 ├── aviso-de-privacidad/                Plantilla (revisar con abogado)

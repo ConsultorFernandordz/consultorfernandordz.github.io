@@ -498,3 +498,6 @@ a.btn-g,a.btn-o,a.plan-btn,a.blog-read-btn,a.cf-submit{display:inline-flex;align
 .hero-r .stat-chip{flex:1;}
 .mods{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
 @media(max-width:768px){.hero-r .hero-stats{width:100%;}}
+/* Tarjeta de blog sin imagen (posts nuevos sincronizados desde Blogger) */
+.blog-ph{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--gold);letter-spacing:1px;}
+.blog-img-box:has(.blog-ph){background:linear-gradient(135deg,var(--surf),var(--panel));}

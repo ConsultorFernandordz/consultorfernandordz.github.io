@@ -24,6 +24,7 @@
       if (existing[url]) return;
       var titulo = e.title ? e.title.$t : '';
       var cuerpo = text((e.summary && e.summary.$t) || (e.content && e.content.$t) || '');
+      cuerpo = cuerpo.replace(/^Por [^·]+·[^·]+·\s*Lectura:\s*\d+\s*min\s*/, '');
       var palabras = cuerpo.split(' ').length;
       var resumen = cuerpo.length > 170 ? cuerpo.slice(0, 170).replace(/\s+\S*$/, '') + '…' : cuerpo;
       var cat = (e.category && e.category[0] && e.category[0].term) || 'Artículo';

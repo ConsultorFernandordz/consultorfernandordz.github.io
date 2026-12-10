@@ -5,7 +5,7 @@ var CONFIG = {
   GA4_ID: 'G-FHQ6J0P64H', // ej. 'G-XXXXXXXXXX'  (Google Analytics 4)
   CLARITY_ID: '',        // ej. 'abcd1234ef'    (Microsoft Clarity, mapas de calor)
   WHATSAPP: '528180879866', // ej. '5218112345678' (52 + 1 + 10 dígitos, sin espacios)
-  EMAIL: 'fdojavier81@gmail.com',
+  EMAIL: 'ferconsultor360@gmail.com',
   BOOKING_URL: 'https://appt.link/fernando-rodriguez'
 };
 

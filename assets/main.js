@@ -34,10 +34,12 @@ document.addEventListener('click', function(e){
 /* ── Envío a FormSubmit con tiempo límite y verificación real ── */
 function sendLead(data){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  var t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+  var body = new URLSearchParams(); Object.keys(data).forEach(function(k){ body.append(k, data[k]); });
+  // Formato de formulario simple: evita la verificación previa (preflight) que FormSubmit no siempre responde
   return fetch('https://formsubmit.co/ajax/' + CONFIG.EMAIL, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined
+    method: 'POST', headers: { 'Accept': 'application/json' },
+    body: body, signal: ctrl ? ctrl.signal : undefined
   }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
   .then(function(j){ if (String(j && j.success) !== 'true') throw new Error((j && j.message) || 'no enviado'); return j; })
   .finally(function(){ if (t) clearTimeout(t); });

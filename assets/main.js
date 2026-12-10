@@ -6,7 +6,8 @@ var CONFIG = {
   CLARITY_ID: '',        // ej. 'abcd1234ef'    (Microsoft Clarity, mapas de calor)
   WHATSAPP: '528180879866', // ej. '5218112345678' (52 + 1 + 10 dígitos, sin espacios)
   EMAIL: 'ferconsultor360@gmail.com',
-  BOOKING_URL: 'https://appt.link/fernando-rodriguez'
+  BOOKING_URL: 'https://appt.link/fernando-rodriguez',
+  WEB3FORMS_KEY: 'eed2ba00-4dff-4cfb-9b5d-f4db8a382e2a' // clave pública de Web3Forms (los leads llegan a EMAIL)
 };
 
 /* ── Analítica (solo se carga si pones los IDs) ── */
@@ -31,17 +32,20 @@ document.addEventListener('click', function(e){
   if (el) track(el.getAttribute('data-ev'), { location: el.getAttribute('data-loc') || '', label: (el.textContent||'').trim().slice(0,60) });
 });
 
-/* ── Envío a FormSubmit con tiempo límite y verificación real ── */
+/* ── Envío de leads con Web3Forms (tiempo límite y verificación real) ── */
 function sendLead(data){
+  var payload = { access_key: CONFIG.WEB3FORMS_KEY, from_name: 'Sitio Consultoría 360' };
+  Object.keys(data).forEach(function(k){
+    if (k === '_subject') payload.subject = data[k];
+    else if (k.charAt(0) !== '_') payload[k] = data[k];
+  });
+  if (payload.email) payload.replyto = payload.email;
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
-  var body = new URLSearchParams(); Object.keys(data).forEach(function(k){ body.append(k, data[k]); });
-  // Formato de formulario simple: evita la verificación previa (preflight) que FormSubmit no siempre responde
-  return fetch('https://formsubmit.co/ajax/' + CONFIG.EMAIL, {
-    method: 'POST', headers: { 'Accept': 'application/json' },
-    body: body, signal: ctrl ? ctrl.signal : undefined
-  }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(function(j){ if (String(j && j.success) !== 'true') throw new Error((j && j.message) || 'no enviado'); return j; })
+  var t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  return fetch('https://api.web3forms.com/submit', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
+  }).then(function(r){ return r.json().then(function(j){ if (!r.ok || !j || j.success !== true) throw new Error((j && j.message) || r.status); return j; }); })
   .finally(function(){ if (t) clearTimeout(t); });
 }
 

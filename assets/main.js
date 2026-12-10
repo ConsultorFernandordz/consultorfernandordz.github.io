@@ -31,6 +31,18 @@ document.addEventListener('click', function(e){
   if (el) track(el.getAttribute('data-ev'), { location: el.getAttribute('data-loc') || '', label: (el.textContent||'').trim().slice(0,60) });
 });
 
+/* ── Envío a FormSubmit con tiempo límite y verificación real ── */
+function sendLead(data){
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  return fetch('https://formsubmit.co/ajax/' + CONFIG.EMAIL, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined
+  }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(j){ if (String(j && j.success) !== 'true') throw new Error((j && j.message) || 'no enviado'); return j; })
+  .finally(function(){ if (t) clearTimeout(t); });
+}
+
 /* ── WhatsApp y correo ── */
 var WA_MSG = 'Hola Fernando, vi tu sitio y me interesa el diagnóstico estratégico.';
 function waUrl(msg){ return 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent(msg || WA_MSG); }
@@ -59,10 +71,7 @@ if (form) {
     data._subject = 'Nuevo lead — Diagnóstico estratégico (' + (data.empresa || data.nombre) + ')';
     data._template = 'table';
     btn.disabled = true; btn.textContent = 'Enviando…';
-    fetch('https://formsubmit.co/ajax/' + CONFIG.EMAIL, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    sendLead(data)
     .then(function(){
       track('generate_lead', { challenge: data.desafio || '' });
       form.reset();
@@ -123,9 +132,7 @@ if (quiz) {
         resultado: pct + '% — ' + lvl, respuestas: answers.join('\n'), origen: 'autodiagnóstico',
         _subject: 'Lead autodiagnóstico — ' + pct + '% (' + (ql.empresa.value || ql.nombre.value) + ')', _template: 'table' };
       b.disabled = true; b.textContent = 'Enviando…';
-      fetch('https://formsubmit.co/ajax/' + CONFIG.EMAIL, { method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data)
-      }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      sendLead(data)
       .then(function(){
         track('generate_lead', { source: 'quiz', score: pct });
         ql.innerHTML = '<p class="cf-msg cf-ok">¡Listo! Recibí tus datos y te envío tu informe por correo. Si prefieres hablarlo de una vez, puedes <a href="' + CONFIG.BOOKING_URL + '" target="_blank" rel="noopener" data-ev="click_booking" data-loc="quiz_ok">agendar tu diagnóstico aquí →</a></p>';

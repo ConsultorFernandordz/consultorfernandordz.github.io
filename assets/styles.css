@@ -501,3 +501,28 @@ a.btn-g,a.btn-o,a.plan-btn,a.blog-read-btn,a.cf-submit{display:inline-flex;align
 /* Tarjeta de blog sin imagen (posts nuevos sincronizados desde Blogger) */
 .blog-ph{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--gold);letter-spacing:1px;}
 .blog-img-box:has(.blog-ph){background:linear-gradient(135deg,var(--surf),var(--panel));}
+
+/* Cursos */
+.course{display:grid;grid-template-columns:1.35fr 1fr;gap:2.5rem;align-items:center;border:1px solid var(--gold);border-radius:6px;background:rgba(200,144,26,.05);padding:1.75rem;}
+.course-video{aspect-ratio:16/9;background:var(--surf);border-radius:5px;overflow:hidden;}
+.course-video a{display:block;position:relative;height:100%;}
+.course-video img,.course-video iframe{display:block;width:100%;height:100%;object-fit:cover;border:0;}
+.course-play{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:background .2s;}
+.course-video a:hover .course-play{background:var(--gold3);}
+.course-play svg{width:34px;height:34px;fill:var(--obs);}
+.course-info h2{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:400;line-height:1.1;margin-bottom:.75rem;}
+.course-info .hbtns{margin-top:1.5rem;}
+.course-premiere{font-size:15px;line-height:1.6;color:var(--gold3);margin-top:1rem;}
+.course-premiere[hidden]{display:none;}
+.course-class{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:start;}
+.chapters{list-style:none;}
+.chapters a{display:flex;gap:1.25rem;padding:12px 0;border-bottom:1px solid var(--gline);font-size:16px;line-height:1.5;color:var(--pearl2);text-decoration:none;}
+.chapters a:hover{color:var(--gold2);}
+.chapters span{flex:0 0 48px;color:var(--gold2);font-variant-numeric:tabular-nums;}
+@media(max-width:860px){.course,.course-class{grid-template-columns:1fr;gap:1.5rem;}}
+@media(max-width:560px){.course{padding:1rem;}}
+/* Menú en dos filas en tabletas (7 secciones) */
+@media(min-width:769px) and (max-width:1020px){
+  .site-nav{height:auto;flex-wrap:wrap;padding:8px 1.5rem 4px;row-gap:4px;}
+  .nav-links{order:3;width:100%;}
+}

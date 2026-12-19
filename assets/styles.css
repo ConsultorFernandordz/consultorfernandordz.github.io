@@ -522,7 +522,8 @@ a.btn-g,a.btn-o,a.plan-btn,a.blog-read-btn,a.cf-submit{display:inline-flex;align
 @media(max-width:860px){.course,.course-class{grid-template-columns:1fr;gap:1.5rem;}}
 @media(max-width:560px){.course{padding:1rem;}}
 /* Menú en dos filas en tabletas (7 secciones) */
-@media(min-width:769px) and (max-width:1020px){
+.nav-lnk,.nav-cta-btn{white-space:nowrap;}
+@media(min-width:769px) and (max-width:1140px){
   .site-nav{height:auto;flex-wrap:wrap;padding:8px 1.5rem 4px;row-gap:4px;}
   .nav-links{order:3;width:100%;}
 }
